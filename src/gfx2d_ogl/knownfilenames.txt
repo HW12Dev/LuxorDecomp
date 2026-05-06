@@ -1,0 +1,3 @@
+gfx2d_ogl.cpp
+gfxrendererogl.cpp
+gfxrendererogl_wgl.cpp

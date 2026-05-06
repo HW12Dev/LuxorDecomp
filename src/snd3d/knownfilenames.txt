@@ -1,0 +1,15 @@
+.data:1000A3AC	00000013	C	snd3dSoundSample.h
+.data:1000A3C0	00000013	C	snd3dSoundStream.h
+.data:1000A3D4	00000012	C	snd3dSoundMusic.h
+.data:1000A47C	00000012	C	snd3dsoundmusic.h
+.data:1000A4AC	00000013	C	snd3dsoundsample.h
+.data:1000A4CC	00000013	C	snd3dsoundstream.h
+
+.data:1000A010	00000017	C	snd3dhandlemanager.cpp
+.data:1000A190	00000012	C	snd3dplaylist.cpp
+.data:1000A1F4	00000019	C	snd3dplaylistfactory.cpp
+.data:1000A41C	00000015	C	snd3dsound_alloc.cpp
+.data:1000A498	00000014	C	snd3dsoundmusic.cpp
+.data:1000A4E0	00000011	C	snd3dsubsong.cpp
+.data:1000A530	00000013	C	snd3dsubsystem.cpp
+.data:1000A5B4	00000019	C	snd3dsubsystem_parse.cpp

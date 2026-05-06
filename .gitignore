@@ -1,0 +1,8 @@
+.vscode
+build
+game/amunrisinggame
+game/amunrisingrecomp
+game/originalgame
+game/recompgame
+reccmp-user.yml
+reccmp-build.yml

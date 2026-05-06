@@ -1,0 +1,121 @@
+targets:
+  CORE:
+    filename: core.dll
+    source_root: src
+    hash:
+      sha256: 86360b86275d25b2668e640a7d46611d4397ed0348d57bbb4637a1a7a805207e
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  CRASH:
+    filename: crash.dll
+    source_root: src
+    hash:
+      sha256: 64ef7a1414d02ac6e65a6588097b9b5ad87f12072c9fdfda20f6b49eae4bf307
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  FILE:
+    filename: file.dll
+    source_root: src
+    hash:
+      sha256: c59cccf662344e978f3ddcd8c080b807f79a84c001aefd49ddb80f7aaec8832f
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  IMGLIB:
+    filename: imglib.dll
+    source_root: src
+    hash:
+      sha256: 9a46b1b447ddd241651f4df924eaa1ff83338702915859984cf716d2abe4afb6
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  LOGGER:
+    filename: logger.dll
+    source_root: src
+    hash:
+      sha256: 927efee976abc7b9c37b77f1de3510443b9c1c3ebd019285d3f8a5cdaa49222e
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  NET:
+    filename: net.dll
+    source_root: src
+    hash:
+      sha256: ddb66c16612adb75997728de8150871a83cf270757c620f39df3e4b17e56e856
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  SND3D:
+    filename: snd3d.dll
+    source_root: src
+    hash:
+      sha256: e90bc2baa38235ec0f5174d2dd5dd05445578e4ffcb9e5c5e5669e4d5ac3bd56
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  SND3D_FMOD:
+    filename: snd3d_fmod.dll
+    source_root: src
+    hash:
+      sha256: 1ec55f349ec7b8dfca364ddf689f158d7d1e55e540d91d8bb2029b1a3eb6bbef
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  UI2:
+    filename: ui2.dll
+    source_root: src
+    hash:
+      sha256: 7bc2f53c7f2cb0fead9ed0ab013c74fbfed930b6394968dc4bc758d24b695803
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []
+  LUXOR:
+    filename: luxor.exe
+    source_root: src
+    hash:
+      sha256: 75ddbf5f23aecb475c1adff13fb90326699f399e895d0ed30fc1c63f6bae001e
+    data_sources: []
+    ghidra:
+      ignore_types: []
+      ignore_functions: []
+      name_substitutions: []
+    report:
+      ignore_functions: []

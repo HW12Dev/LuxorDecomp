@@ -1,0 +1,15 @@
+gfxbitmapfactory.cpp
+gfxfont.cpp
+gfxfontfactory.cpp
+gfxpalette.cpp
+gfxpalettefactory.cpp
+gfxparticlesystem.cpp
+gfxparticlesystemfactory.cpp
+gfxparticlesysteminstance.cpp
+gfxparticlesysteminstancefactory.cpp
+gfxscenegraph2d.cpp
+gfxspline.cpp
+gfxsplinefactory.cpp
+gfxsprite.cpp
+gfxspritefactory.cpp
+gfxsubsystem.cpp
