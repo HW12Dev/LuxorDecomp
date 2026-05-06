@@ -90,12 +90,14 @@ bool gameEngine::attachWidgets(uiGamePiece** gamePiecePool, uiTextWidget** score
 // FUNCTION: LUXOR 0x00401610
 bool gameEngine::update(bool)
 {
+#if !DECOMP_ACCURACY_TESTING
   char debugtext[0x80];
   sprintf(debugtext, "State: %d Substate: %d", state, substate);
   DEBUG_GFX_PRINT(0, 0, 0, debugtext);
   char debugtext2[0x80];
   sprintf(debugtext2, "Stage: %d Level: %d Map: \"%s\"", getStage(), getLevel(), getMapName());
   DEBUG_GFX_PRINT(0, 0, 1, debugtext2);
+#endif
 
 
   _playLevelMusic();
