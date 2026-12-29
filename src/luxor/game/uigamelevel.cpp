@@ -10,24 +10,62 @@
 uiGameLevel::uiGameLevel()
 {
 
+  gl_sprite_start = nullptr;
+  gl_sprite_end = nullptr;
+  path_count = 0;
+
+  debug_spline_path_below_depth = uiWidget::s_getDepthValue("Debug_SplinePathBelow");
+  debug_spline_path_above_depth = uiWidget::s_getDepthValue("Debug_SplinePathAbove");
+  debug_spline_path_text_depth = uiWidget::s_getDepthValue("Debug_SplinePathText");
+  debug_font = g_gfx->createFont("data/fonts/debug.font");
+  warning_psys_depth = uiWidget::s_getDepthValue("GameLeveLWarningPsys");
+  warning_psys = g_gfx->createParticleSystem("data/psys/warning.psys");
+  map_name[0] = '\x00';
 }
 
-void uiGameLevel::_render(int a2, int a3)
+// FUNCTION: LUXOR 0x004102E0
+void uiGameLevel::_activate()
 {
-  uiVisualWidget::_render(a2, a3);
+  uiVisualWidget::_activate();
+  for(_SpriteEntry_s* entry = gl_sprite_start; entry; entry = entry->next)
+  {
+    if(entry->sprite == -1)
+    {
+      entry->sprite = g_gfx->createSprite(entry->sprite_name);
+    }
+  }
 }
 
+// FUNCTION: LUXOR 0x00410330
+void uiGameLevel::_render(int x, int y)
+{
+  uiVisualWidget::_render(x, y);
+  
+  for(_SpriteEntry_s* entry = gl_sprite_start; entry; entry = entry->next)
+  {
+    if(entry->sprite != -1)
+      g_gfx->blt(
+        entry->depth,
+        entry->sprite,
+        x + this->x_pos + entry->x_pos,
+        y + this->y_pos + entry->y_pos,
+        0,
+        0,
+        this->vw_unknown4_1
+      );
+  }
+}
+
+// STUB: LUXOR 0x004113A0
 void uiGameLevel::_update(int a2, int a3)
 {
   uiVisualWidget::_update(a2, a3);
 }
 
-bool uiGameLevel::_inputEvent(e_uiEvent, int, int, int, bool, bool) {return false;}
-
-void uiGameLevel::_activate() 
+// FUNCTION: LUXOR 0x004103F0
+bool uiGameLevel::_inputEvent(e_uiEvent a1, int a2, int a3, int a4, bool a5, bool a6)
 {
-  TEMPLOG("uiGameLevel::_activate\n");
-  uiVisualWidget::_activate();
+  return uiVisualWidget::_inputEvent(a1, a2, a3, a4, a5, a6);
 }
 
 // nullsub
@@ -52,6 +90,7 @@ void uiGameLevel::_parseParams(Parser* parser, char *token)
         {
           depth = parser->GetToken(" ");
           spritename = parser->GetToken(" ");
+          _addGLSprite(depth, spritename, x, y);
         }
       }
 
@@ -82,13 +121,35 @@ void uiGameLevel::_parseParams(Parser* parser, char *token)
   } else if (stricmp(token, "finalizeGraph") == 0)
   {
     _finalizeGraph();
-  } else if (parser->ParamEqualsString(token, "mapname", mapname, sizeof(mapname)))
+  } else if (parser->ParamEqualsString(token, "mapname", map_name, sizeof(map_name)))
   {
 
   } else
   {
     uiVisualWidget::_parseParams(parser, token);
   }
+}
+
+void uiGameLevel::_addGLSprite(const char* depth, const char* sprite_name, int x, int y)
+{
+  _SpriteEntry_s* new_entry = MEMORYMGR_NEW(MEMORY_BANK_UI, _SpriteEntry_s, "uigamelevel.cpp", 430);
+  if(!new_entry)
+    return;
+
+  new_entry->depth = uiWidget::s_getDepthValue(depth);
+  strncpy(new_entry->sprite_name, sprite_name, sizeof(new_entry->sprite_name));
+  new_entry->sprite_name[sizeof(new_entry->sprite_name)-1] = '\x00';
+
+  new_entry->next = nullptr;
+  new_entry->sprite = -1;
+  new_entry->x_pos = x;
+  new_entry->y_pos = y;
+
+  if(gl_sprite_end)
+    gl_sprite_end->next = new_entry;
+  else
+    gl_sprite_start = new_entry;
+  gl_sprite_end = new_entry;
 }
 
 // FUNCTION: LUXOR 0x004104C0
@@ -103,14 +164,14 @@ void uiGameLevel::_addWorkingPath(const char *splinepath)
   path->next = nullptr;
   path->vertices = nullptr;
   path->indices = nullptr;
-  if(lastpath)
+  if(last_path)
   {
-    lastpath->next = path;
+    last_path->next = path;
   } else
   {
-    firstpath = path;
+    first_path = path;
   }
-  lastpath = path;
+  last_path = path;
 
   _MjzFileType_s* file = File::open(splinepath, "rb");
 
@@ -150,7 +211,7 @@ void uiGameLevel::_addWorkingPath(const char *splinepath)
   {
     while(parser->ParseLine())
       _parsePathFile(path, parser, &readVertices);
-    parser->destroy(true);
+    OBJECT_DESTROY(parser, true);
   }
 
   g_MemoryPtr->free(MEMORY_BANK_MAIN, buffer);

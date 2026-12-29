@@ -301,8 +301,8 @@ void uiStageMap::_parseParams(Parser* parser, char* token)
     _snprintf(buttonname, sizeof(buttonname)-1, "%s_stage%d", this->name, stageindex+1);
     uiWidget_setName(stagebutton, buttonname);
 
-    stagebutton->xpos = stage_x;
-    stagebutton->ypos = stage_y;
+    stagebutton->x_pos = stage_x;
+    stagebutton->y_pos = stage_y;
     stagebutton->setSprite(parser->GetToken(" "), 0, 0, false);
     WIDGET_SET_FLAG(stagebutton, UIB_PRESSED | UIB_HOVER);
     stagebutton->setValue(stageindex + 1);
@@ -339,8 +339,8 @@ void uiStageMap::_parseParams(Parser* parser, char* token)
 
     stagedata[stageindex].levelbuttons[levelindex] = button;
 
-    button->xpos = level_x;
-    button->ypos = level_y;
+    button->x_pos = level_x;
+    button->y_pos = level_y;
 
     button->setSprite("data/sprites/dialogs/button_level.spr", 0, 0, false);
     button->depth = depthbutton;

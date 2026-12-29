@@ -177,9 +177,9 @@ int uiVisualWidget::getSpriteId()
 
 bool uiVisualWidget::testBounds(int,int) { return false; };
 
-void uiVisualWidget::_render(int, int) {}
+void uiVisualWidget::_render(int x, int y) {}
 
-void uiVisualWidget::_update(int, int) {}
+void uiVisualWidget::_update(int x, int y) {}
 
 bool uiVisualWidget::_inputEvent(e_uiEvent, int, int, int, bool, bool) { return false; };
 

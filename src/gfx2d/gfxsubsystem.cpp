@@ -59,6 +59,8 @@ void gfxSubsystem::unregisterThread(const char *) {}
 void gfxSubsystem::line(int, int, int, int, int, float, const unsigned char *) {
 }
 
+void gfxSubsystem::blt(int depth, int sprite, int dest_x, int dest_y, int src_x, int src_y, unsigned char unknown) {}
+
 int gfxSubsystem::createSprite(const char *)
 {
   return 0;

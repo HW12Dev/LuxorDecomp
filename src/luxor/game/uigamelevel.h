@@ -14,22 +14,25 @@ struct _W_Path_s {
   _W_Path_s* next;
 };
 
+class gameEngine;
+
 class uiGameLevel : public uiVisualWidget, public phyResolver, public phyCollider {
   UIWIDGET_SETUP(uiGameLevel, uiVisualWidget, "uigamelevel.h", 130);
 public:
   uiGameLevel();
 protected:
-  virtual void _render(int,int);
-  virtual void _update(int,int);
-  virtual bool _inputEvent(e_uiEvent, int, int, int, bool, bool);
+  virtual void _render(int,int) OVERRIDE;
+  virtual void _update(int,int) OVERRIDE;
+  virtual bool _inputEvent(e_uiEvent, int, int, int, bool, bool) OVERRIDE;
 
-  virtual void _activate();
-  virtual void _deactivate();
+  virtual void _activate() OVERRIDE;
+  virtual void _deactivate() OVERRIDE;
 
 protected:
   virtual void _parseParams(Parser* parser, char* token);
 
 protected:
+  void _addGLSprite(const char* depth, const char* sprite_name, int x, int y);
   void _addWorkingPath(const char* splinepath);
   void _finalizeGraph();
 
@@ -44,14 +47,30 @@ public:
   float getNextNodeDistance(int, int);
 
 
-  _W_Path_s* firstpath;
-  _W_Path_s* lastpath;
+  _W_Path_s* first_path;
+  _W_Path_s* last_path;
 
-  char mapname[0x80];
+  struct _SpriteEntry_s
+  {
+    int depth;
+    char sprite_name[128];
+    int sprite;
+    int x_pos;
+    int y_pos;
+    _SpriteEntry_s* next;
+  };
+  _SpriteEntry_s* gl_sprite_start;
+  _SpriteEntry_s* gl_sprite_end;
 
-  int debugsplinepathbelowdepth;
-  int debugsplinepathabovedepth;
-  int debugsplinepathtextdepth;
-  int gamelevelwarningpsysdepth;
-  int debugfont;
+
+  int path_count;
+  int warning_psys;
+
+  char map_name[0x80];
+  gameEngine *gameengine;
+  int debug_spline_path_below_depth;
+  int debug_spline_path_above_depth;
+  int debug_spline_path_text_depth;
+  int warning_psys_depth;
+  int debug_font;
 };

@@ -313,15 +313,28 @@ bool gameMenuState::_update_main_menu()
     return true;
 
   case e_gameMenuState_SubState_MainMenu_StartButtonPressed:
-    if(false) // if profile has existing level progress
+    if(gameEngine::s_saveGameExists(
+      this->gameprofiles.getCurrentProfile(),
+      0,
+      &this->currentstage,
+      &this->currentlevel,
+      &this->score,
+      &this->lives,
+      &this->coins
+    )) // if profile has existing level progress
     {
-
+      textwidgets[e_gameMenuStateTextWidgetIndices_TopLevel_Menu_Continue_Frame_Text_Stage]->print(0, "STAGE %d-%d", currentstage, currentlevel);
+      textwidgets[e_gameMenuStateTextWidgetIndices_TopLevel_Menu_Continue_Frame_Text_Score]->print(0, "%s", convertToString(score));
+      _setSubState(e_gameMenuState_SubState_MainMenu_ContinuePrompt);
     } else
     {
       _setSubState(previoussubstate);
       _setSubState(e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect);
     }
     return true;
+  case e_gameMenuState_SubState_MainMenu_ContinuePrompt:
+    __debugbreak();
+
   case e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect:
     g_ui->popDialog(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Main], true);
     g_ui->pushDialog(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Menu_StageSelect], true);
@@ -481,7 +494,7 @@ void gameMenuState::_setupGameEngineDemo()
   TEMPLOG("gameMenuState::_setupGameEngineDemo\n");
   if(gameenginedemo)
   {
-    gameenginedemo->destroy(true);
+    OBJECT_DESTROY(gameenginedemo, true);
     gameenginedemo = nullptr;
   }
   gameenginedemo = MEMORYMGR_NEW(MEMORY_BANK_GAME, gameEngine_Demo, "gamemenustate.cpp", 1258)();
@@ -518,7 +531,7 @@ void gameMenuState::_setupGameEngine(bool a1)
 {
   if(gameengine)
   {
-    gameengine->destroy(true);
+    OBJECT_DESTROY(gameengine, true);
     gameengine = nullptr;
   }
 

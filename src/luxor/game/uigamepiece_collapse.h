@@ -9,6 +9,8 @@ class uiGamePiece_Collapse : public uiWidget {
   
   virtual void _render(int,int) {};
   virtual void _update(int,int) {};
+public:
+  static bool s_init() {return true;}
 
 private:
   int particalsysteminstance;

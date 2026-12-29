@@ -8,17 +8,27 @@
 
 #include <stdio.h>
 
-// FUNCTION: LUXOR 0x004052B0
-bool gameEngine::loadLevel(int stage, int level)
-{
-  char path[127];
-  
-  _snprintf(path, sizeof(path), "level_%d_%d.lvl", stage, level);
 
-  return _loadLevelScript(path);
+
+
+// FUNCTION: LUXOR 0x00405040
+void gameEngine::_unloadLevel()
+{
+  _freeAllGamePieces();
+  _killAllCollapses();
+  _cleanupPowerups();
+  if(loadedlevel)
+  {
+    // phys stuff
+
+    loadedlevel->detachFromParent();
+    loadedlevel->destroy(true);
+    loadedlevel = nullptr;
+  }
 }
 
-static const char* s_defaultRules = "data/maps/thewrathofset/map.ui";
+// GLOBAL: LUXOR 0x00422290
+static const char s_defaultRules[] = "data/maps/thewrathofset/map.ui";
 
 // FUNCTION: LUXOR 0x004050D0
 bool gameEngine::_loadLevelScript(const char *file)
@@ -46,43 +56,16 @@ bool gameEngine::_loadLevelScript(const char *file)
 
 }
 
-// FUNCTION: LUXOR 0x00405040
-void gameEngine::_unloadLevel()
+// FUNCTION: LUXOR 0x004052B0
+bool gameEngine::loadLevel(int stage, int level)
 {
-  _freeAllGamePieces();
-  _killAllCollapses();
-  _cleanupPowerups();
-  if(loadedlevel)
-  {
-    // phys stuff
+  char path[127];
+  
+  _snprintf(path, sizeof(path), "level_%d_%d.lvl", stage, level);
 
-    loadedlevel->detachFromParent();
-    loadedlevel->destroy(true);
-    loadedlevel = nullptr;
-  }
+  return _loadLevelScript(path);
 }
 
-// FUNCTION: LUXOR 0x004034D0
-void gameEngine::_freeAllGamePieces() {}
-
-// FUNCTION: LUXOR 0x00402D10
-void gameEngine::_killAllCollapses() {}
-
-// FUNCTION: LUXOR 0x00407020
-void gameEngine::_cleanupPowerups() {}
-
-// FUNCTION: LUXOR 0x004012D0
-void gameEngine::_resetData()
-{
-  mt_srand(Platform::GetTime());
-  _freeAllScores();
-
-  // buffer1_2
-
-  showMap(false);
-}
-
-void gameEngine::_freeAllScores() {}
 
 // FUNCTION: LUXOR 0x00405300
 bool gameEngine::_loadLevelRulesFile(const char *file)
@@ -124,7 +107,7 @@ bool gameEngine::_loadLevelRulesFile(const char *file)
     {
       while(parser->ParseLine())
         _parseRulesEntry(parser);
-      parser->destroy(true);
+      OBJECT_DESTROY(parser, true);
     }
 
   } else
@@ -133,6 +116,7 @@ bool gameEngine::_loadLevelRulesFile(const char *file)
   }
 
   g_MemoryPtr->free(MEMORY_BANK_MAIN, filebuffer);
+  // TODO: LUXOR AR _applyDifficulty here
   return true;
 }
 
@@ -168,6 +152,59 @@ bool gameEngine::_parseRulesEntry(Parser* parser)
     _snprintf(leveluifilepath, sizeof(leveluifilepath) - 1, "%s/%s/%s", "data/maps", mapfile, "map.ui");
     return true;
   }
+  parser->ParamEqualsInt32(token, "winCondition", &this->levelrule_winCondition);
+  parser->ParamEqualsInt32(token, "viseGroupCount", &this->levelrule_viseGroupCount);
+  parser->ParamEqualsFloat32(token, "viseMinSpeed", &this->levelrule_viseMinSpeed);
+  parser->ParamEqualsFloat32(token, "viseMaxSpeed", &this->levelrule_viseMaxSpeed);
+  parser->ParamEqualsFloat32(token, "viseMidMaxSpeed", &this->levelrule_viseMidMaxSpeed);
+  parser->ParamEqualsFloat32(token, "viseMidMinSpeed", &this->levelrule_viseMidMinSpeed);
+  parser->ParamEqualsFloat32_2(token, "viseSpeedMaxBzLerp", &this->levelrule_viseSpeedBzLerp_0, &this->levelrule_viseSpeedBzLerp_1);
+  parser->ParamEqualsFloat32_2(token, "viseSpeedMidBzLerp", &this->levelrule_viseSpeedBzLerp_0, &this->levelrule_viseSpeedBzLerp_1);
+  parser->ParamEqualsFloat32_2(token, "viseSpeedMinBzLerp", &this->levelrule_viseSpeedBzLerp_0, &this->levelrule_viseSpeedBzLerp_1);
+  parser->ParamEqualsFloat32(token, "viseSpawnDistance_1", &this->levelrule_viseSpawnDistance_1);
+  parser->ParamEqualsFloat32(token, "midStartDistance_1", &this->levelrule_midStartDistance_1);
+  parser->ParamEqualsFloat32(token, "midEndDistance_1", &this->levelrule_midEndDistance_1);
+  parser->ParamEqualsFloat32(token, "viseSpawnDistance_2", &this->levelrule_viseSpawnDistance_2);
+  parser->ParamEqualsFloat32(token, "midStartDistance_2", &this->levelrule_midStartDistance_2);
+  parser->ParamEqualsFloat32(token, "midEndDistance_2", &this->levelrule_midEndDistance_2);
+  parser->ParamEqualsBoolean(token, "spawnColor_1", &this->levelrule_spawnColor_1);
+  parser->ParamEqualsBoolean(token, "spawnColor_2", &this->levelrule_spawnColor_2);
+  parser->ParamEqualsBoolean(token, "spawnColor_3", &this->levelrule_spawnColor_3);
+  parser->ParamEqualsBoolean(token, "spawnColor_4", &this->levelrule_spawnColor_4);
+  parser->ParamEqualsBoolean(token, "spawnColor_5", &this->levelrule_spawnColor_5);
+  parser->ParamEqualsBoolean(token, "spawnColor_6", &this->levelrule_spawnColor_6);
+  parser->ParamEqualsBoolean(token, "spawnColor_7", &this->levelrule_spawnColor_7);
+  parser->ParamEqualsBoolean(token, "powerup_reverse", &this->levelrule_powerup_reverse);
+  parser->ParamEqualsBoolean(token, "powerup_slow", &this->levelrule_powerup_slow);
+  parser->ParamEqualsBoolean(token, "powerup_stop", &this->levelrule_powerup_stop);
+  parser->ParamEqualsBoolean(token, "powerup_shotspeed", &this->levelrule_powerup_shotspeed);
+  parser->ParamEqualsBoolean(token, "powerup_lightning", &this->levelrule_powerup_lightning);
+  parser->ParamEqualsBoolean(token, "powerup_bomb", &this->levelrule_powerup_bomb);
+
+  if(parser->ParamEqualsBoolean(token, "powerup_colorbomb", &this->levelrule_powerup_colorbomb))
+  {
+    this->levelrule_powerup_colorbomb_1 = this->levelrule_powerup_colorbomb_2 =
+      this->levelrule_powerup_colorbomb_3 = this->levelrule_powerup_colorbomb_4 =
+      this->levelrule_powerup_colorbomb_5 = this->levelrule_powerup_colorbomb_6 =
+      this->levelrule_powerup_colorbomb;
+  }
+
+  parser->ParamEqualsBoolean(token, "powerup_wild", &this->levelrule_powerup_wild);
+  parser->ParamEqualsBoolean(token, "reward_gem_1", &this->levelrule_reward_gem_1);
+  parser->ParamEqualsBoolean(token, "reward_gem_2", &this->levelrule_reward_gem_2);
+  parser->ParamEqualsBoolean(token, "reward_gem_3", &this->levelrule_reward_gem_3);
+  parser->ParamEqualsBoolean(token, "reward_gem_4", &this->levelrule_reward_gem_4);
+  parser->ParamEqualsBoolean(token, "reward_gem_5", &this->levelrule_reward_gem_5);
+  parser->ParamEqualsBoolean(token, "reward_gem_6", &this->levelrule_reward_gem_6);
+  parser->ParamEqualsBoolean(token, "reward_gem_7", &this->levelrule_reward_gem_7);
+  parser->ParamEqualsBoolean(token, "reward_gem_8", &this->levelrule_reward_gem_8);
+  parser->ParamEqualsBoolean(token, "reward_gem_9", &this->levelrule_reward_gem_9);
+  parser->ParamEqualsBoolean(token, "reward_gem_10", &this->levelrule_reward_gem_10);
+  parser->ParamEqualsBoolean(token, "reward_gem_11", &this->levelrule_reward_gem_11);
+  parser->ParamEqualsBoolean(token, "reward_gem_12", &this->levelrule_reward_gem_12);
+  parser->ParamEqualsBoolean(token, "reward_gem_13", &this->levelrule_reward_gem_13);
+  parser->ParamEqualsBoolean(token, "reward_gem_14", &this->levelrule_reward_gem_14);
+  parser->ParamEqualsBoolean(token, "reward_gem_15", &this->levelrule_reward_gem_15);
 
   return false;
 }
@@ -201,7 +238,7 @@ bool gameEngine::_loadPowerupsFile(const char *file)
         {
           while (parser->ParseLine())
             _parsePowerupsEntry(parser);
-          parser->destroy(true);
+          OBJECT_DESTROY(parser, true);
         }
       } else
       {
@@ -235,9 +272,7 @@ bool gameEngine::_parsePowerupsEntry(Parser *parser)
   if(parser->ParamEqualsInt32(token, "spawn_bomb", &powerups_spawn_bomb)) return true;
   if(parser->ParamEqualsInt32(token, "spawn_color_bomb", &powerups_spawn_color_bomb)) return true;
   if(parser->ParamEqualsInt32(token, "spawn_wild", &powerups_spawn_wild)) return true;
-
   if(parser->ParamEqualsInt32(token, "scoring_coin", &powerups_scoring_coin)) return true;
-
   if(parser->ParamEqualsInt32(token, "scoring_gem_1", &powerups_scoring_gem_1)) return true;
   if(parser->ParamEqualsInt32(token, "scoring_gem_2", &powerups_scoring_gem_2)) return true;
   if(parser->ParamEqualsInt32(token, "scoring_gem_3", &powerups_scoring_gem_3)) return true;
@@ -256,3 +291,26 @@ bool gameEngine::_parsePowerupsEntry(Parser *parser)
   
   return false;
 }
+
+// FUNCTION: LUXOR 0x004034D0
+void gameEngine::_freeAllGamePieces() {}
+
+// FUNCTION: LUXOR 0x00402D10
+void gameEngine::_killAllCollapses() {}
+
+// FUNCTION: LUXOR 0x00407020
+void gameEngine::_cleanupPowerups() {}
+
+// FUNCTION: LUXOR 0x004012D0
+void gameEngine::_resetData()
+{
+  mt_srand(Platform::GetTime());
+  _freeAllScores();
+
+  // buffer1_2
+
+  showMap(false);
+}
+
+void gameEngine::_freeAllScores() {}
+

@@ -37,6 +37,7 @@ enum e_gameMenuState_SubState {
   e_gameMenuState_SubState_MainMenu_ProfileCreation_NameEntry = 10,
   
   e_gameMenuState_SubState_MainMenu_StartButtonPressed = 25,
+  e_gameMenuState_SubState_MainMenu_ContinuePrompt = 26,
   e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect = 32, // transition from main menu to stage select
   e_gameMenuState_SubState_MainMenu_MainMenuToStageSelectTransition = 33,
 
@@ -233,7 +234,7 @@ private:
   void _setSubState(e_gameMenuState_SubState newSubstate);
 
   static unsigned int __stdcall _startWorkerMainThread(void* data);
-  bool _initMain();
+  void _initMain();
   bool _setupGameElements();
   void _setupOptions();
   static unsigned int __stdcall _startWorkerHSThread(void* data);

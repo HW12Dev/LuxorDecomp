@@ -64,7 +64,7 @@ public:\
 UIWIDGET_ALLOCATOR(type, allocfile, allocline); \
 virtual const char* getType() OVERRIDE {return #type;} \
 virtual bool isType(const char* t) OVERRIDE {return stricmp(t, #type) == 0 || parenttype::isType(t);} \
-virtual void destroy(bool freeMem) OVERRIDE {Allocator<type, MEMORY_BANK_UI>::s_destroy(this, freeMem);}
+virtual void destroy(bool freeMem) OVERRIDE {object_utils::s_destroy(this, freeMem, MEMORY_BANK_UI);}
 
 #define WF_ACTIVE (1 << 0)
 #define WF_VISIBLE (1 << 1)
@@ -97,8 +97,8 @@ protected:
   virtual void _parseFlags(Parser* parser);
   virtual void _parseSingleFlag(const char*);
 public:
-  virtual void update(int,int);
-  virtual void render(int,int);
+  virtual void update(int x, int y);
+  virtual void render(int x, int y);
   virtual bool inputEvent(e_uiEvent,int,int,int,bool,bool);
   virtual void initialize();
 
@@ -171,8 +171,8 @@ public:
   int unknown5;
   int unknown6;
   char name[32];
-  int xpos;
-  int ypos;
+  int x_pos;
+  int y_pos;
   int unknown17;
   int unknown18;
   int unknown19;
@@ -206,8 +206,8 @@ public:
   virtual bool testBounds(int,int) OVERRIDE;
 
 protected:  
-  virtual void _render(int a1, int a2) OVERRIDE;
-  virtual void _update(int a1, int a2) OVERRIDE;
+  virtual void _render(int x, int y) OVERRIDE;
+  virtual void _update(int x, int y) OVERRIDE;
   virtual bool _inputEvent(e_uiEvent a1, int a2, int a3, int a4, bool a5, bool a6) OVERRIDE;
 
   
@@ -221,13 +221,20 @@ public:
 
   //virtual float getAlpha();
 
-public:
+protected:
   int spriteid;
-  int vw_unknown2;
+  int anim;
   int animframe;
   char spritename[128];
-  char vw_unknown4[4];
-  char vw_unknown5[20];
+  unsigned char vw_unknown4_1;
+  unsigned __int8 vw_unknown4_2;
+  char vw_unknown4_3;
+  char vw_unknown4_4;
+  int vw_unknown5_1;
+  int lerp_time;
+  int vw_unknown5_3;
+  int tile_count_vertical;
+  int tile_count_horizontal;
 };
 
 class UI2_API uiNonVisualWidget : public uiWidget {

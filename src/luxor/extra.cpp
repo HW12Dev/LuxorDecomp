@@ -10,7 +10,7 @@ void dumpWidgetTree(uiWidget* widget, int depth)
 {
   int i;
   for(i = 0; i < depth; i++) printf("\t");
-  printf("%s: %s, X: %i Y: %i Depth: %u Flags: %u", widget->name, widget->getType(), widget->xpos, widget->ypos, widget->depth, widget->flags);
+  printf("%s: %s, X: %i Y: %i Depth: %u Flags: %u", widget->name, widget->getType(), widget->x_pos, widget->y_pos, widget->depth, widget->flags);
 
   if(strcmp(widget->getType(), "uiButton") == 0)
   {

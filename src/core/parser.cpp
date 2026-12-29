@@ -124,6 +124,16 @@ bool Parser::ParamEqualsInt32(const char *currentToken, const char *targetToken,
   return false;
 }
 
+bool Parser::ParamEqualsFloat32(const char *currentToken, const char *targetToken, float* outFloat)
+{
+  return false;
+}
+
+bool Parser::ParamEqualsFloat32_2(const char *currentToken, const char *targetToken, float* outFloat1, float* outFloat2)
+{
+  return false;
+}
+
 bool Parser::ParamEqualsString(const char *currentToken, const char *targetToken, char *outBuffer, unsigned int outBufferLength)
 {
   return false;

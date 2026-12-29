@@ -46,7 +46,7 @@ gameSubsystem::gameSubsystem(const char* gameVersionString, const char* gameConf
   this->snd3d = nullptr;
   this->ui = nullptr;
   
-  this->currentGameState = nullptr;
+  this->current_game_state = nullptr;
 
   g_game = this;
 
@@ -119,12 +119,12 @@ bool gameSubsystem::_initialize()
 {
   TEMPLOG("made it to _initialize!\n");
   if(this->preferences)
-    preferences->destroy(true);
+    OBJECT_DESTROY(preferences, true);
   this->preferences = MEMORYMGR_NEW(MEMORY_BANK_MAIN, Preferences, "gamesubsystem.cpp", 296)();
   preferences->init(gameconfigfile);
 
   if(this->gamepreferences)
-    gamepreferences->destroy(true);
+    OBJECT_DESTROY(gamepreferences, true);
   this->gamepreferences = MEMORYMGR_NEW(MEMORY_BANK_MAIN, gamePreferences, "gamesubsystem.cpp", 304)(preferences, "Game");
 
   if(gamepreferences->read("DebugMode", 0))
@@ -141,7 +141,7 @@ bool gameSubsystem::_initialize()
 
   TEMPLOG("made it to ui init!\n");
   if(this->ui)
-    this->ui->destroy(true);
+    OBJECT_DESTROY(this->ui, true);
   this->ui = MEMORYMGR_NEW(MEMORY_BANK_UI, uiSubsystem, "gamesubsystem.cpp", 330)();
 
   TEMPLOG("made it to init3dsnd!\n");
@@ -172,7 +172,7 @@ bool gameSubsystem::_initialize()
 // FUNCTION: LUXOR 0x00417550
 bool gameSubsystem::_running()
 {
-  if(currentGameState->update())
+  if(current_game_state->update())
   {
     if(ui->render(g_iDeltaTime))
     {
@@ -206,7 +206,7 @@ bool gameSubsystem::_shutdown()
   }
   ui->forceTerminate();
   
-  // destroy currentGameState
+  // destroy current_game_state
 
   ui->shutdown();
   gfx->shutdown();
@@ -330,7 +330,7 @@ bool gameSubsystem::_initWindowAndGfx()
   TEMPLOG("gfx->initialize failed!\n");
   Platform::MessagePump();
   gfx->shutdown();
-  gfx->destroy(true);
+  OBJECT_DESTROY(gfx, true);
   gfx = nullptr;
   
   return false;
@@ -342,7 +342,7 @@ bool gameSubsystem::_init3dSnd()
   if(snd3d)
   {
     TEMPLOG("snd3d exists, destroying\n");
-    snd3d->destroy(true);
+    OBJECT_DESTROY(snd3d, true);
     Unload3dSoundAPI();
   }
 
@@ -369,17 +369,17 @@ bool gameSubsystem::_init3dSnd()
 bool gameSubsystem::_initGame()
 {
   TEMPLOG("gameSubsystem::_initGame\n");
-  if(currentGameState)
-    currentGameState->destroy(true);
+  if(current_game_state)
+    OBJECT_DESTROY(current_game_state, true);
   
-  currentGameState = _initGameMainState();
+  current_game_state = _initGameMainState();
 
-  if(currentGameState)
+  if(current_game_state)
   {
     _initDepths(_getDepthFileName());
 
     char localeFile[MAX_PATH];
-    _snprintf(localeFile, sizeof(localeFile), "%s/%s.mjz", currentGameState->getDataDirectory(), gamepreferences->read("Language", "english"));
+    _snprintf(localeFile, sizeof(localeFile), "%s/%s.mjz", current_game_state->getDataDirectory(), gamepreferences->read("Language", "english"));
 
     TEMPLOG("[gameSubsystem::_initGame] Loading locale file: %s\n", localeFile);
     if(File::loadArchive(localeFile))
@@ -395,7 +395,7 @@ bool gameSubsystem::_initGame()
 
     // StringTable::setLanguage
 
-    return currentGameState->initialize() != 0;
+    return current_game_state->initialize() != 0;
   } else
   {
     udLogger::log(LOGGER_ERROR, "initGame: out of memory\n");

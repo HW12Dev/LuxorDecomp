@@ -98,7 +98,7 @@ private:
   snd3dSubsystem* snd3d;
   uiSubsystem* ui;
 
-  gameMainState* currentGameState;
+  gameMainState* current_game_state;
 
   // .rc file index for window icon
   int iconresourceindex;

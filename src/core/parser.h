@@ -35,6 +35,8 @@ public:
 
   bool ParamEqualsBoolean(const char* currentToken, const char* targetToken, bool* outBool);
   bool ParamEqualsInt32(const char* currentToken, const char* targetToken, int* outInt);
+  bool ParamEqualsFloat32(const char* currentToken, const char* targetToken, float* outFloat);
+  bool ParamEqualsFloat32_2(const char* currentToken, const char* targetToken, float* outFloat1, float* outFloat2);
   bool ParamEqualsString(const char* currentToken, const char* targetToken, char* outBuffer, unsigned int outBufferLength);
 
   char* GetToken(char* delimiter);

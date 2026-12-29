@@ -98,7 +98,7 @@ int mainEntry(int argc, char* argv[])
       {
         TEMPLOG("game was not null!\n");
         game->mainLoop();
-        game->destroy(true);
+        OBJECT_DESTROY(game, true);;
       }
       if(udLogger::isVisible()) TEMPLOG("game exited, waiting for logger to close\n");
       // MemoryModel::report

@@ -1,5 +1,7 @@
 #include "gameengine.h"
 
+#include <file.h>
+
 #include "gamelib/gamesubsystem.h"
 
 // TODO: remove when str namespace is moved
@@ -12,17 +14,91 @@ gameEngine::gameEngine()
   loadedlevel = nullptr;
 }
 
+// GLOBAL: 004299A0
+char convertToStringStorage[0x40];
+
+char* convertToString(int64 score)
+{
+  int64 billions = score / 1000000000;
+  int64 millions = score / 1000000 - 1000 * billions;
+  int64 thousands = score / 1000 - 1000 & (score / 1000000);
+  int64 ones = score % 1000;
+
+  if (billions <= 0)
+  {
+    if(millions <= 0)
+    {
+      if (thousands <= 0)
+      {
+        snprintf(convertToStringStorage, sizeof(convertToStringStorage), "%d", ones);
+      }
+      else
+      {
+        snprintf(convertToStringStorage, sizeof(convertToStringStorage), "%d,%03d", thousands, ones);
+      }
+    }
+    else
+    {
+      snprintf(convertToStringStorage, sizeof(convertToStringStorage), "%d,%03d,%03d", millions, thousands, ones);
+    }
+
+  }
+  else
+  {
+    snprintf(convertToStringStorage, sizeof(convertToStringStorage), "%d,%03d,%03d,%03d", billions, millions, thousands, ones);
+  }
+  convertToStringStorage[sizeof(convertToStringStorage)-1] = '\x00';
+
+  return convertToStringStorage;
+}
+
+bool gameEngine::s_saveGameExists(int profile, int magic, int* out_stage, int* out_level, int64* out_score, int* out_lives, int* out_coins)
+{
+  gameEngineState state;
+  state.save_marker2 = -1;
+  const char* filename = s_saveGameFilename(profile);
+  state.save_marker3 = -1;
+  _MjzFileType_s* file = File::open(filename, "rb");
+  if(!file)
+    return false;
+  if(File::read(&state, 1, sizeof(state), file) != sizeof(state))
+  {
+    udLogger::log(LOGGER_ERROR, "s_saveGameExists: Failed to read savegame\f");
+    state.save_marker2 = -1;
+  }
+  File::close(file);
+
+  *out_score = state.score;
+  *out_level = state.level;
+  *out_stage = state.stage;
+  *out_lives = state.lives;
+  *out_coins = state.coins;
+  if(state.save_marker1 != 4)
+    return false;
+  return state.save_marker2 == magic && state.save_marker3 == 4;
+}
+
+// GLOBAL: LUXOR 0x004288E0
+char s_saveGameFilenameStorage[128];
+const char* gameEngine::s_saveGameFilename(int profile)
+{
+  s_saveGameFilenameStorage[0] = '\x00';
+  snprintf(s_saveGameFilenameStorage, sizeof(s_saveGameFilenameStorage) - 1, "%s_%d%s", "data/profiles/sv_arcade", profile, ".dat");
+  return s_saveGameFilenameStorage;
+}
+
 // FUNCTION: LUXOR 0x00405250
 bool gameEngine::showMap(bool show)
 {
   if(show)
   {
-    mainuidisplaywidget->xpos = 0;
-    mainuidisplaywidget->ypos = 0;
-  } else
+    mainuidisplaywidget->x_pos = 0;
+    mainuidisplaywidget->y_pos = 0;
+  }
+  else
   {
-    mainuidisplaywidget->xpos = -1600;
-    mainuidisplaywidget->ypos = -1200;
+    mainuidisplaywidget->x_pos = -1600;
+    mainuidisplaywidget->y_pos = -1200;
     _freeAllGamePieces();
     _killAllCollapses();
     _cleanupPowerups();
@@ -35,7 +111,7 @@ const char* gameEngine::getMapName()
 {
   if(loadedlevel)
   {
-    return loadedlevel->mapname;
+    return loadedlevel->map_name;
   }
   return "";
 }
@@ -82,8 +158,18 @@ bool gameEngine::attachWidgets(uiGamePiece** gamePiecePool, uiTextWidget** score
   this->mainuidisplaywidget = mainUiDisplayWidget;
   mainUiDisplayWidget->unknown19 = (int)this;
 
-  if(!scorePool || !collapsePool || !powerupPool)
-    return true;
+  if(scorePool && collapsePool && powerupPool)
+  {
+    this->playerfield_playerbase = static_cast<uiPlayerBase*>(this->mainuidisplaywidget->getWidget("Playfield.PlayerBase", 0));
+    if(this->playerfield_playerbase)
+    {
+      this->playerfield_playerbase->unknown19 = (int)this;
+      // TODO: set fire/swap bullet callbacks, setData
+    }
+    this->playerfield_bullet = static_cast<uiBullet*>(this->mainuidisplaywidget->getWidget("Playfield.Bullet", 0));
+    //if(this->playerfield_bullet)
+    //  this->playerfield_bullet->setData
+  }
   return true;
 }
 
@@ -228,40 +314,29 @@ void gameEngine::_update_level_warmup()
   // TODO: _updatePaths
 }
 
-void gameEngine::_update_level_lose() {}
-
-void gameEngine::_update_level_win() {}
-
-void gameEngine::_update_level_complete() {}
-
+// STUB: LUXOR 0x00401840
 void gameEngine::_update_play() {}
 
+// STUB: LUXOR 0x004018A0
 void gameEngine::_update_paused() {}
 
+// STUB: LUXOR 0x00401910
+void gameEngine::_update_level_lose() {}
+
+// STUB: LUXOR 0x00401A60
+void gameEngine::_update_level_win() {}
+
+// STUB: LUXOR 0x00401BC0
+void gameEngine::_update_level_complete() {}
+
+// STUB: LUXOR 0x00401C70
 void gameEngine::_update_level_map() {}
 
+// STUB: LUXOR 0x00401D00
 void gameEngine::_update_game_over_lose() {}
 
+// STUB: LUXOR 0x00404FC0
 void gameEngine::_reclaimTerminatingPiece(_PieceData_s *) {}
-
-void gameEngine::_playCollidePathSound(_PieceData_s *, _PieceData_s *) {}
-
-// FUNCTION: LUXOR 0x004018D0
-void gameEngine::_playLoopSpheresRoll()
-{
-  if(!spheresrollsound)
-  {
-    spheresrollsound = g_snd3d->playSound(e_snd3dSoundTypes_SFX, "spheres_roll", 0, 0);
-    if(spheresrollsound)
-      spheresrollsound->setLoop(true);
-  }
-}
-
-void gameEngine::_playWarningSound() {}
-
-void gameEngine::_playSpawnGroupSound() {}
-
-void gameEngine::_playCollapseScarab() {}
 
 // FUNCTION: LUXOR 0x00401510
 void gameEngine::_playLevelMusic()
@@ -288,6 +363,41 @@ void gameEngine::_playLevelMusic()
     g_snd3d->startPlaylist("music_level", nullptr, true);
     break;
   }
+}
+
+// FUNCTION: LUXOR 0x004018D0
+void gameEngine::_playLoopSpheresRoll()
+{
+  if(!spheresrollsound)
+  {
+    spheresrollsound = g_snd3d->playSound(e_snd3dSoundTypes_SFX, "spheres_roll", false, false);
+    if(spheresrollsound)
+      spheresrollsound->setLoop(true);
+  }
+}
+
+// FUNCTION: LUXOR 0x00401F60
+void gameEngine::_playWarningSound()
+{
+  if(!warningsound)
+  {
+    warningsound = g_snd3d->playSound(e_snd3dSoundTypes_SFX, "warning", false, false);
+  }
+}
+
+// FUNCTION: LUXOR 0x00403A00
+void gameEngine::_playSpawnGroupSound()
+{
+  g_snd3d->playSound(e_snd3dSoundTypes_SFX, "spawn_new_group", false, false);
+}
+
+// STUB: LUXOR 0x004040E0
+void gameEngine::_playCollidePathSound(_PieceData_s *, _PieceData_s *) {}
+
+// FUNCTION: LUXOR 0x00406760
+void gameEngine::_playCollapseScarab()
+{
+  g_snd3d->playSound(e_snd3dSoundTypes_SFX, "collapse_scarab", false, false);
 }
 
 // FUNCTION: LUXOR 0x00403250

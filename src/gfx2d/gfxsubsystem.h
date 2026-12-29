@@ -83,6 +83,7 @@ public:
   void unregisterThread(const char*);
 
   void line(int,int,int,int,int,float,const unsigned char*);
+  void blt(int depth, int sprite, int dest_x, int dest_y, int src_x, int src_y, unsigned char unknown);
 
   int createSprite(const char*);
   int getSpriteHeight(int) const;

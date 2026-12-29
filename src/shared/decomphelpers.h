@@ -7,14 +7,18 @@
 // TODO: find which version of msvc added override keyword support
 
 #if _MSC_VER >= 1700
+#define DEFAULT = default
 #define OVERRIDE override
+#define FORCEINLINE __forceinline
 typedef long long int64;
 typedef unsigned int uint32;
 typedef unsigned char uint8;
 
 #define STATIC_ASSERT(exp) static_assert((exp))
 #else
+#define DEFAULT {}
 #define OVERRIDE
+#define FORCEINLINE inline
 typedef __int64 int64;
 typedef unsigned __int32 uint32;
 typedef unsigned char uint8;

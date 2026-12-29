@@ -4,25 +4,37 @@
 
 #include "memorymanager.h"
 
-// engine has strange behaviours where vtable[0] of most objects leads to a destructor that also frees memory
-template<typename T, int bank>
-class Allocator {
-public:
-  virtual void destroy(bool freeMem)
+namespace object_utils {
+
+  template<typename T>
+  FORCEINLINE static void s_destroy(T* ptr, bool freeMem)
   {
-    ((T*)this)->~T();
+    ((T*)ptr)->~T();
     if(freeMem)
-      g_MemoryPtr->free(bank, this);
+      g_MemoryPtr->free(T::ALLOCATION_SOURCE, ptr);
   }
 
-  static void s_destroy(void* ptr, bool freeMem)
+  template<typename T>
+  FORCEINLINE static void s_destroy(T* ptr, bool freeMem, int bank)
   {
     ((T*)ptr)->~T();
     if(freeMem)
       g_MemoryPtr->free(bank, ptr);
   }
+}
+
+#define OBJECT_DESTROY(obj, freemem) object_utils::s_destroy(obj, freemem)
+
+template<typename T, int bank>
+class Allocator {
+public:
+  enum {ALLOCATION_SOURCE = bank};
+
+  virtual ~Allocator() DEFAULT;
 };
 
+#define ALLOCATOR_CHILD(type, bank)
+/*
 #define ALLOCATOR_CHILD(type, bank) \
 public:\
   virtual void destroy(bool freeMem) OVERRIDE \
@@ -31,3 +43,4 @@ public:\
     if(freeMem) \
       g_MemoryPtr->free(bank, this); \
   }
+*/

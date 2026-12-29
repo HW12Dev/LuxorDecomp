@@ -9,6 +9,8 @@
 #include "uiwidget.h"
 #include "uigamepiece.h"
 #include "uigamepiece_collapse.h"
+#include "uiplayerbase.h"
+#include "uibullet.h"
 #include "uipowerup.h"
 #include "uistagemap.h"
 
@@ -60,8 +62,8 @@ bool gameMenuState::_update_init()
         this->splashframebuttonplay->setInputFocus(false, true);
       } else
       {
-        this->splashframebuttonplay->xpos = 264;
-        this->splashframebuttonplay->ypos = 161;
+        this->splashframebuttonplay->x_pos = 264;
+        this->splashframebuttonplay->y_pos = 161;
         this->splashframebuttonplay->setInputFocus(true, true);
       }
     } else
@@ -103,12 +105,12 @@ bool gameMenuState::_update_init()
 
     if(workermainthread)
     {
-      workermainthread->destroy(true);
+      OBJECT_DESTROY(workermainthread, true);
       workermainthread = nullptr;
     }
     if(workerhsthread)
     {
-      workerhsthread->destroy(true);
+      OBJECT_DESTROY(workerhsthread, true);
       workerhsthread = nullptr;
     }
     if(splashui)
@@ -142,15 +144,29 @@ unsigned int __stdcall gameMenuState::_startWorkerMainThread(void *data)
 
 
 // FUNCTION: LUXOR 0x0040DD50
-bool gameMenuState::_initMain()
+void gameMenuState::_initMain()
 {
   TEMPLOG("gameMenuState::_initMain\n");
   g_snd3d->loadSoundLibrary("data/music/music.sl3");
   g_snd3d->loadSoundLibrary("data/sound/sounds.sl3");
   g_snd3d->startPlaylist("music_menu", nullptr, true);
 
+  if (!uiGamePiece::s_init())
+    return;
+  if (!uiPlayerBase::s_init())
+    return;
+  if (!uiBullet::s_init())
+    return;
+  if (!uiGamePiece_Collapse::s_init())
+    return;
+  if (!uiPowerup::s_init())
+    return;
+
   uiWidget::registerProgCb(s_loadProgressCb, this);
   this->toplevelui = g_ui->loadUI("data/uiscript/toplevel.ui");
+
+  if(!toplevelui)
+    return;
 
   int i;
 
@@ -196,7 +212,6 @@ bool gameMenuState::_initMain()
 
   // 3P link
 
-  return true;
 }
 
 // FUNCTION: LUXOR 0x0040E740
