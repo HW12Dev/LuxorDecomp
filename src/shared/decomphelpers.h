@@ -26,6 +26,10 @@ typedef unsigned char uint8;
 #define STATIC_ASSERT(exp)
 #endif
 
+#ifndef ARRAYSIZE
+#define ARRAYSIZE(obj) (sizeof(obj) / sizeof(obj[0]))
+#endif
+
 //extern char test_int64[(sizeof(int64) == 8) ? 1:-1];
 
 class uiWidget;

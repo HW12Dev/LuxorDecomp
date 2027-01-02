@@ -24,6 +24,7 @@ namespace object_utils {
 }
 
 #define OBJECT_DESTROY(obj, freemem) object_utils::s_destroy(obj, freemem)
+//#define OBJECT_DESTROY(obj, freemem) delete obj
 
 template<typename T, int bank>
 class Allocator {
@@ -31,6 +32,13 @@ public:
   enum {ALLOCATION_SOURCE = bank};
 
   virtual ~Allocator() DEFAULT;
+
+  /*
+  void operator delete(void* p)
+  {
+    g_MemoryPtr->free(ALLOCATION_SOURCE, p);
+  }
+  */
 };
 
 #define ALLOCATOR_CHILD(type, bank)

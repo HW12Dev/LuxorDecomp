@@ -24,7 +24,15 @@ void dumpWidgetTree(uiWidget* widget, int depth)
 
   for(_WidgetList_s* child = widget->children; child; child = child->next)
   {
-    dumpWidgetTree(child->obj, depth+1);
+    if (child->obj)
+    {
+      dumpWidgetTree(child->obj, depth+1);
+    }
+    else
+    {
+      for(i = 0; i < depth; i++) printf("\t");
+      printf("null\n");
+    }
   }
 
   for(i = 0; i < depth; i++) printf("\t");

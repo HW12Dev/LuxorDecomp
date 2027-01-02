@@ -1,0 +1,1 @@
+python build.py -c %1 --configuration %2 build

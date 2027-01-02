@@ -62,6 +62,12 @@ class BuildTarget():
       elif f.endswith(".rc"):
         self.resource_files.append(f)
 
+    files = [os.path.join(dp, f) for dp, dn, filenames in os.walk("src/shared") for f in filenames]
+    for f in files:
+      f = f.replace("\\", "/")
+      if f.endswith(".cpp"):
+        self.source_files.append(f)
+
 class Compiler():
   def __init__(self, name: str, compiler_root_path: str, relative_cl: str, relative_link: str, additional_include_directories: list[str], additional_link_directories: list[str]):
     self.name = name

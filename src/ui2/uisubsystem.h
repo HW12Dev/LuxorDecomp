@@ -20,7 +20,9 @@ class uiDialog;
 enum e_uiEvent {
   e_uiEvent_MouseMove = 0,
   e_uiEvent_LeftMouseDown = 1,
-  e_uiEvent_LeftMouseUp = 2
+  e_uiEvent_LeftMouseUp = 2,
+  e_uiEvent_KeyDown = 3,
+  e_uiEvent_KeyUp = 4
 };
 
 // 68 bytes

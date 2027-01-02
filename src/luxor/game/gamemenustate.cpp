@@ -328,12 +328,33 @@ bool gameMenuState::_update_main_menu()
       _setSubState(e_gameMenuState_SubState_MainMenu_ContinuePrompt);
     } else
     {
+      // TODO: init_related2
       _setSubState(previoussubstate);
       _setSubState(e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect);
     }
     return true;
   case e_gameMenuState_SubState_MainMenu_ContinuePrompt:
-    __debugbreak();
+    if(g_ui->topDialog() != topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Menu_Continue])
+      g_ui->pushDialog(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Menu_Continue], true);
+    if(!g_ui->topDialogIsIdle(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Menu_Continue]))
+      return true;
+    _setSubState(e_gameMenuState_SubState_MainMenu_ContinuePrompt_Wait);
+    return true;
+
+  case e_gameMenuState_SubState_MainMenu_ContinuePrompt_ContinueGame:
+    // TODO: init_related2
+    g_ui->popDialog(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Menu_Continue], true);
+    _setSubState(e_gameMenuState_SubState_MainMenu_Unknown31);
+    return true;
+  case e_gameMenuState_SubState_MainMenu_ContinuePrompt_StartNewGame:
+    // TODO: init_related2
+    g_ui->popDialog(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Menu_Continue], true);
+    _setSubState(e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect);
+    return true;
+  case e_gameMenuState_SubState_MainMenu_Unknown31:
+    if(g_ui->topDialogIsIdle(g_ui->topDialog()))
+      _setState(e_gameMenuState_State_PlayGame, false);
+    return true;
 
   case e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect:
     g_ui->popDialog(topleveluidialogs[e_gameMenuStateDialogWidgetIndices_TopLevel_Main], true);

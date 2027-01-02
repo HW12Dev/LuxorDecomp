@@ -48,14 +48,22 @@ bool gameMenuState::_update_init()
       return true;
     }
 
-    // comamndline logoX, logoY, logoSprite, etc. stuff
+    // TODO: commandline logoX, logoY, logoSprite, etc. stuff
+
+    if(false)
+    {
+
+    }
+    else
+    {
+      this->splashframelogo->setWidgetStates(false, false, false, true);
+    }
 
     _setSubState(e_gameMenuState_SubState_Initialize_Unknown1);
     return true;
-
-    break;
   case e_gameMenuState_SubState_Initialize_Unknown1:
-    if(this->toplevelui) {
+    if(this->toplevelui)
+    {
       if(this->splashplaybuttonpressed)
       {
         _setSubState(e_gameMenuState_SubState_Initialize_Unknown2);
@@ -66,7 +74,8 @@ bool gameMenuState::_update_init()
         this->splashframebuttonplay->y_pos = 161;
         this->splashframebuttonplay->setInputFocus(true, true);
       }
-    } else
+    }
+    else
     {
       if(g_ui->topDialogIsIdle(splashui))
         Platform::Sleep(33);
@@ -331,7 +340,7 @@ bool gameMenuState::_setupGameElements()
   uiNonVisualWidget* demogamepieces = MEMORYMGR_NEW(MEMORY_BANK_UI, uiNonVisualWidget, "gamemenustate_load.cpp", 1415)();
 
   uiWidget_setName(demogamepieces, "GamePiecesDemo");
-  miscwidgets[e_gameMenuStateMiscWidgetIndices_TopLevel_Game_Playfield]->addChild(demogamepieces, true);
+  miscwidgets[e_gameMenuStateMiscWidgetIndices_TopLevel_Main_Menu]->addChild(demogamepieces, true);
 
   for(i = 0; i < DemoGamePiecesPoolSize; i++)
   {

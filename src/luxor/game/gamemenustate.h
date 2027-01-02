@@ -38,6 +38,10 @@ enum e_gameMenuState_SubState {
   
   e_gameMenuState_SubState_MainMenu_StartButtonPressed = 25,
   e_gameMenuState_SubState_MainMenu_ContinuePrompt = 26,
+  e_gameMenuState_SubState_MainMenu_ContinuePrompt_Wait = 27,
+  e_gameMenuState_SubState_MainMenu_ContinuePrompt_ContinueGame = 29,
+  e_gameMenuState_SubState_MainMenu_ContinuePrompt_StartNewGame = 30,
+  e_gameMenuState_SubState_MainMenu_Unknown31 = 31,
   e_gameMenuState_SubState_MainMenu_MainMenuToStageSelect = 32, // transition from main menu to stage select
   e_gameMenuState_SubState_MainMenu_MainMenuToStageSelectTransition = 33,
 

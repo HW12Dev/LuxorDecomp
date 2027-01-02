@@ -17,13 +17,13 @@ void gameEngine::_unloadLevel()
   _freeAllGamePieces();
   _killAllCollapses();
   _cleanupPowerups();
-  if(loadedlevel)
+  if(loaded_level)
   {
     // phys stuff
 
-    loadedlevel->detachFromParent();
-    loadedlevel->destroy(true);
-    loadedlevel = nullptr;
+    loaded_level->detachFromParent();
+    loaded_level->destroy(true);
+    loaded_level = nullptr;
   }
 }
 
@@ -42,11 +42,26 @@ bool gameEngine::_loadLevelScript(const char *file)
   TEMPLOG("[gameEngine::_loadLevelScript] loading level ui: %s\n", leveluifilepath);
 
   uiWidget* levelui = g_ui->loadUI(leveluifilepath);
-  this->loadedlevel = (uiGameLevel*)levelui;
+  this->loaded_level = (uiGameLevel*)levelui;
 
   if(levelui)
   {
     mainuidisplaywidget->addChild(levelui, true);
+
+    loaded_level->setGameEngine(this);
+    num_paths = loaded_level->pathCount();
+
+    for (int i = 0; i < num_paths; i++)
+    {
+      loaded_level->setViseTrigger(i, levelrule_viseSpawnDistance[i]);
+      loaded_level->setMidTrigger(i, levelrule_midStartDistance[i], levelrule_midEndDistance[i]);
+      loaded_level->node_sets[i].path_win_dist = 0.f;
+    }
+
+    // TODO: player related
+
+    loaded_level->buildCollisionDatabase();
+
     return true;
   } else
   {
@@ -161,12 +176,12 @@ bool gameEngine::_parseRulesEntry(Parser* parser)
   parser->ParamEqualsFloat32_2(token, "viseSpeedMaxBzLerp", &this->levelrule_viseSpeedBzLerp_0, &this->levelrule_viseSpeedBzLerp_1);
   parser->ParamEqualsFloat32_2(token, "viseSpeedMidBzLerp", &this->levelrule_viseSpeedBzLerp_0, &this->levelrule_viseSpeedBzLerp_1);
   parser->ParamEqualsFloat32_2(token, "viseSpeedMinBzLerp", &this->levelrule_viseSpeedBzLerp_0, &this->levelrule_viseSpeedBzLerp_1);
-  parser->ParamEqualsFloat32(token, "viseSpawnDistance_1", &this->levelrule_viseSpawnDistance_1);
-  parser->ParamEqualsFloat32(token, "midStartDistance_1", &this->levelrule_midStartDistance_1);
-  parser->ParamEqualsFloat32(token, "midEndDistance_1", &this->levelrule_midEndDistance_1);
-  parser->ParamEqualsFloat32(token, "viseSpawnDistance_2", &this->levelrule_viseSpawnDistance_2);
-  parser->ParamEqualsFloat32(token, "midStartDistance_2", &this->levelrule_midStartDistance_2);
-  parser->ParamEqualsFloat32(token, "midEndDistance_2", &this->levelrule_midEndDistance_2);
+  parser->ParamEqualsFloat32(token, "viseSpawnDistance_1", &this->levelrule_viseSpawnDistance[0]);
+  parser->ParamEqualsFloat32(token, "midStartDistance_1", &this->levelrule_midStartDistance[0]);
+  parser->ParamEqualsFloat32(token, "midEndDistance_1", &this->levelrule_midEndDistance[0]);
+  parser->ParamEqualsFloat32(token, "viseSpawnDistance_2", &this->levelrule_viseSpawnDistance[1]);
+  parser->ParamEqualsFloat32(token, "midStartDistance_2", &this->levelrule_midStartDistance[1]);
+  parser->ParamEqualsFloat32(token, "midEndDistance_2", &this->levelrule_midEndDistance[1]);
   parser->ParamEqualsBoolean(token, "spawnColor_1", &this->levelrule_spawnColor_1);
   parser->ParamEqualsBoolean(token, "spawnColor_2", &this->levelrule_spawnColor_2);
   parser->ParamEqualsBoolean(token, "spawnColor_3", &this->levelrule_spawnColor_3);
@@ -293,12 +308,35 @@ bool gameEngine::_parsePowerupsEntry(Parser *parser)
 }
 
 // FUNCTION: LUXOR 0x004034D0
-void gameEngine::_freeAllGamePieces() {}
+void gameEngine::_freeAllGamePieces()
+{
+  _auditGamePieces();
+  for(int i = 0; i < num_paths; i++)
+  {
+    _PieceData_s* piece = path_data[i].first_piece;
+    while(piece)
+    {
+      _PieceData_s* next = piece->next;
+      _freeGamePiece(&path_data[i], piece);
+      piece = next;
+    }
+  }
 
-// FUNCTION: LUXOR 0x00402D10
+  int num_free = 0;
+  _PieceData_s* last_free = last_free_piece_data;
+  while(last_free)
+  {
+    last_free = last_free->next;
+    num_free++;
+  }
+  if(num_free != GamePiecesPoolSize)
+    udLogger::log(LOGGER_INFO, "_freeAllGamePieces(): %d game pieces unlinked from dead pool.\f", GamePiecesPoolSize - num_free);
+}
+
+// STUB: LUXOR 0x00402D10
 void gameEngine::_killAllCollapses() {}
 
-// FUNCTION: LUXOR 0x00407020
+// STUB: LUXOR 0x00407020
 void gameEngine::_cleanupPowerups() {}
 
 // FUNCTION: LUXOR 0x004012D0

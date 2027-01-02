@@ -11,7 +11,7 @@
 #include "memorymanager.h"
 
 #include "object.h"
-#include "strtypes.h"
+#include "str.h"
 
 #include "uisubsystem.h"
 #include "core_parser.h"

@@ -4,7 +4,7 @@
 #include <Windows.h>
 
 #include "object.h"
-#include "strtypes.h"
+#include "str.h"
 
 #ifdef GFX2D_INTERNAL
 #define GFX2D_API __declspec(dllexport)
@@ -44,6 +44,8 @@ class Preferences;
 class gfxSubsystem;
 extern GFX2D_API gfxSubsystem* g_gfx;
 
+extern GFX2D_API unsigned char g_whiteColor[3];
+
 struct gfxPreferences;
 
 struct gfxBitmapFactory;
@@ -82,8 +84,9 @@ public:
   void registerThread(const char*);
   void unregisterThread(const char*);
 
-  void line(int,int,int,int,int,float,const unsigned char*);
+  void line(int depth, int start_x, int start_y, int end_x, int end_y, float, const unsigned char* const colour);
   void blt(int depth, int sprite, int dest_x, int dest_y, int src_x, int src_y, unsigned char unknown);
+  void bltx_f(int depth, int, int sprite, float x, float y, int, int frame, unsigned char* const colour, unsigned char, float opacity_maybe, bool, float, bool);
 
   int createSprite(const char*);
   int getSpriteHeight(int) const;
